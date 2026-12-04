@@ -1,0 +1,170 @@
+{
+ "tool": "pocket_cutaway.py",
+ "het_decisions": {
+  "sticks": null,
+  "wall": null,
+  "ignored": null
+ },
+ "structure": "1stp.cif",
+ "ligand": "chain A and resn BTN",
+ "protein": "polymer and chain A",
+ "view": [
+  -0.6533723473548889,
+  0.45294052362442017,
+  -0.6065883636474609,
+  0.5044602155685425,
+  -0.33695510029792786,
+  -0.7949724197387695,
+  -0.564468264579773,
+  -0.8254126906394958,
+  -0.008333333767950535,
+  0.0,
+  0.0,
+  -92.88106536865234,
+  11.117624282836914,
+  1.6800627708435059,
+  -10.754562377929688,
+  73.22814178466797,
+  112.53398895263672,
+  -20.0
+ ],
+ "cut_color": {
+  "asked": "auto",
+  "used": [
+   153,
+   153,
+   153
+  ]
+ },
+ "cut": {
+  "passes_through": "plane rule",
+  "cut_depth": 88.19769967200016,
+  "offset_from_centroid": -4.68,
+  "plane_rule": "named residues kept",
+  "atoms_in_front_of_cut": 0,
+  "atoms": 16,
+  "lig_depth_minus_cut": [
+   2.95,
+   6.35
+  ],
+  "far_plane_minus_cut": 32.37,
+  "lining_cut_pct": 0.0,
+  "sidechains_removed": [],
+  "sidechains_cut_through": [
+   "LEU25/A"
+  ],
+  "named_atoms_removed": 0
+ },
+ "composite": {
+  "ligand_px": 977,
+  "ligand_hidden_pct": 9.4,
+  "ligand_on_cut_face_pct": 0.1,
+  "see_through_pct": 0.0,
+  "mouth_in_plane": true,
+  "cut_face_pct": 26.0
+ },
+ "measured": {
+  "wall_rgb": [
+   191.0,
+   239.0,
+   239.0
+  ],
+  "cut_rgb": [
+   153.0,
+   153.0,
+   153.0
+  ],
+  "dL_wall_cut": 28.0,
+  "dE76_wall_cut": 32.3,
+  "dE76_wall_white": 18.3,
+  "dE76_cut_white": 36.8,
+  "wall_luminance_p5_p95": [
+   181.0,
+   237.0
+  ],
+  "wall_black_pct": 0.0,
+  "wall_saturated_pct": 0.0
+ },
+ "checks": {
+  "altloc_atoms": 0,
+  "ligand_atoms": 16,
+  "ligand_residues": {
+   "A/BTN/300": 16
+  },
+  "ligand_elements": {
+   "C": 10,
+   "N": 2,
+   "O": 3,
+   "S": 1
+  },
+  "ligand_fragments": 1,
+  "lining_atoms_by_chain": {
+   "A": 67
+  },
+  "het_near_ligand": [],
+  "unmodelled_gaps_within_15A": [],
+  "truncated_residues_within_8A": [],
+  "protein_atoms": 939,
+  "stick_atoms": 16,
+  "named": {
+   "A/79": "TRP79/A, 10 side-chain atoms",
+   "A/108": "TRP108/A, 10 side-chain atoms",
+   "A/128": "ASP128/A, 4 side-chain atoms"
+  },
+  "lining_atoms_4A": 39,
+  "cut_passes_through": "plane rule",
+  "mouth": {
+   "direction": [
+    -0.607,
+    -0.795,
+    -0.008
+   ],
+   "atoms_in_cylinder": 5,
+   "cylinder": "r 5.0 A, 0-25.0 A from the ligand centroid"
+  }
+ },
+ "surface_settings": {
+  "ambient": 0.66,
+  "direct": 0.45,
+  "reflect": 0.0,
+  "specular": 0.0,
+  "ray_shadows": 0,
+  "antialias": 2,
+  "ambient_occlusion_mode": 1,
+  "ambient_occlusion_scale": 10.0,
+  "ambient_occlusion_smooth": 8,
+  "surface_quality": 2,
+  "solvent_radius": 1.4,
+  "surface_mode": 0,
+  "surface_cavity_mode": 0,
+  "two_sided_lighting": 0,
+  "depth_cue": 0,
+  "transparency": 0,
+  "ray_trace_mode": 0
+ },
+ "stick_settings": {
+  "valence": 0,
+  "stick_radius": 0.25,
+  "ray_shadows": 0,
+  "antialias": 2,
+  "specular": 0.0,
+  "ambient": 0.5,
+  "direct": 1.0,
+  "reflect": 0.45,
+  "shininess": 55,
+  "ray_trace_color": "black",
+  "depth_cue": 0
+ },
+ "style_from": null,
+ "deviations": [
+  "depth_cue 0 in both layers (fog is measured from the near plane, which the cut moves)",
+  "surface layer uses its own lighting block; the stick settings saturate a surface"
+ ],
+ "scan": null,
+ "caption_must_say": [
+  "protein in front of the cut plane removed; ligand drawn whole",
+  "0.0 % of the pocket lining (protein atoms within 4 A of the ligand) lies in front of the plane and is not drawn",
+  "molecular surface, probe 1.4 A",
+  "ligand pixels hidden behind protein: 9.4 %; drawn over the cut face: 0.1 %"
+ ]
+}
