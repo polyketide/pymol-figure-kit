@@ -18,6 +18,20 @@ plane rule, 7.7 % removed, 6.0 % of the ligand hidden. Right: `--named "A/79+A/1
 chain; Trp120 of the neighbouring subunit, which closes this pocket in the tetramer, is not in the file, so the
 pocket here is more open than in the biological assembly.*
 
+## Quick Demo (Input → Command → Output)
+
+| Step | Clickable sample file(s) | Format & contents |
+| :--- | :--- | :--- |
+| **Input & Runner** | [`examples/streptavidin-biotin/run.sh`](examples/streptavidin-biotin/run.sh) | Fetches public PDB `1STP` (`streptavidin–biotin`) and runs three cut-plane policies through one camera |
+| **Output JSON** | [`out/named.json`](examples/streptavidin-biotin/out/named.json) · [`out/default.json`](examples/streptavidin-biotin/out/default.json) · [`out/centroid.json`](examples/streptavidin-biotin/out/centroid.json) | Measured plane offset, pocket-lining cut %, hidden ligand pixels %, CIELAB cut-face contrast, and required caption disclosures |
+| **Output Images** | [`compare.png`](examples/streptavidin-biotin/compare.png) · [`out/named.png`](examples/streptavidin-biotin/out/named.png) · [`out/centroid.png`](examples/streptavidin-biotin/out/centroid.png) | Composite cutaway renders (naive centroid cut writes diagnostics and exits `2`; `--named` keeps `100%` of protected side chains and exits `0`) |
+
+```bash
+bash examples/streptavidin-biotin/run.sh
+```
+
+![pymol-figure-kit CLI gate enforcement and JSON sidecar output](examples/streptavidin-biotin/terminal_demo.png)
+
 ## Why
 
 `show surface` plus `clip near` in PyMOL clips every object, the ligand included, and reports nothing. The
