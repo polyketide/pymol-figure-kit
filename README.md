@@ -6,9 +6,11 @@ Reproducible, geometry-gated PyMOL figure tools for structural biology and enzym
 
 ---
 
-## Quick Demo 1: `1OS7` TauD Active Site (`v0.2.0` Auto-Figure Pipeline)
+## Quick Demo 1: `1OS7` TauD Active Site (`v0.2.1` Auto-Figure Pipeline)
 
-The 6-stage `pymol_autofig.py` engine automatically detects ligands, coordinated metals (`Fe2+`), and bridged waters, aligns the `SO(3)` motif frame (`metal_center_motif`), searches 150 camera candidates against steric/slab occlusion, renders a 3-ray orthoscopic composited PyMOL scene, solves 2D label/leader placement, verifies `>= 28.8 pt` outer margins in pure Python, and emits editable `.pptx`, `.svg`, `.pdf`, `.pml`, `.sidecar.json`, and standalone `.html` reports.
+The 6-stage `pymol_autofig.py` engine automatically detects free and covalent catalytic cofactors (such as internal aldimine `LLP`), coordinated metals / metalloclusters (`Fe2+`, `SF4`), and bridged waters; filters crystallization buffers/glycans with `9.5 Å` active-site pocket clustering; centers flavin (`FAD`/`FMN`) and nicotinamide (`NAD`/`NAP`/`NDP`) views on the reactive ring while prioritizing catalytic sidechains; searches 150 camera candidates against steric/slab occlusion; renders a 3-ray orthoscopic composited PyMOL scene; solves 2D label/leader placement; verifies `>= 28.8 pt` outer margins in pure Python; and emits editable `.pptx`, `.svg`, `.pdf`, `.pml`, `.sidecar.json`, and standalone `.html` reports.
+
+*`v0.2.1` upgrades:* covalent cofactor promotion (`LLP`/`TPQ`/`CRO`), `9.5 Å` active-site spatial clustering & glycan/detergent artifact filtering, metal-only single-chain anchoring, reactive-head `MotifFrame` centering & catalytic sidechain weighting for dinucleotide cofactors, and bounding-box/chunked `clash_census` & `select_ppi_interface` for large multi-chain assemblies.
 
 ![TauD 1OS7 composed active-site figure](examples/taud-active-site/out/taud_1os7_composed.png)
 
@@ -66,7 +68,7 @@ bash run.sh
 
 ---
 
-## Repository Modules (`v0.2.0`)
+## Repository Modules (`v0.2.1`)
 
 | Component | Path | Role |
 |---|---|---|

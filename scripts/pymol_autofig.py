@@ -510,6 +510,68 @@ def run_selftest() -> int:
         else:
             print("water_bridge_control: OK")
 
+        # v0.2.1 Regression Controls (F1 covalent LLP, F2 glycan + spatial clustering, F3 flavin reactive head)
+        llp_pdb = "\n".join([
+            "ATOM      1  CA  LLP A  50      10.000  10.000  10.000  1.00 20.00           C",
+            "ATOM      2  NZ  LLP A  50      11.500  10.000  10.000  1.00 20.00           N",
+            "ATOM      3  C4A LLP A  50      12.800  10.000  10.000  1.00 20.00           C",
+            "ATOM      4  O3  LLP A  50      13.600  11.000  10.000  1.00 20.00           O",
+            "ATOM      5  N1  LLP A  50      14.500   9.000  10.000  1.00 20.00           N",
+            "ATOM      6  NZ  LYS A  88      12.900  10.000  12.900  1.00 20.00           N",
+            "HETATM    7 CA   CA  A 901      40.000  40.000  40.000  1.00 20.00          CA",
+            "END",
+        ]) + "\n"
+        llp_p = os.path.join(td, "llp_syn.pdb")
+        Path(llp_p).write_text(llp_pdb, encoding="utf-8")
+        ml = load_structure(llp_p)
+        al = audit_ligands(ml)
+        if not al["selected_ligands"] or al["selected_ligands"][0]["resn"] != "LLP" or al["selected_metals"]:
+            fails.append(f"llp_internal_aldimine_control failed: {al}")
+        else:
+            print("llp_internal_aldimine_control: OK")
+
+        gly_pdb = "\n".join([
+            "ATOM      1  CG  HIS A 100       0.000   0.000   0.000  1.00 20.00           C",
+            "HETATM    2  O4' SAM A 301       3.000   0.000   0.000  1.00 20.00           O",
+            "HETATM    3  SD  SAM A 301       5.500   0.000   0.000  1.00 20.00           S",
+            "HETATM    4  C1  NAG A 401      28.000   0.000   0.000  1.00 20.00           C",
+            "HETATM    5  C1  UNL A 402      30.000  30.000  30.000  1.00 20.00           C",
+            "END",
+        ]) + "\n"
+        gly_p = os.path.join(td, "gly_syn.pdb")
+        Path(gly_p).write_text(gly_pdb, encoding="utf-8")
+        mg = load_structure(gly_p)
+        ag = audit_ligands(mg)
+        if [c["resn"] for c in ag["selected_ligands"]] != ["SAM"]:
+            fails.append(f"glycan_pocket_clustering_control failed: {ag['selected_ligands']}")
+        else:
+            print("glycan_pocket_clustering_control: OK")
+
+        flavin_pdb = "\n".join([
+            "HETATM    1  N1  FMN A 201       0.000   0.000   0.000  1.00 20.00           N",
+            "HETATM    2  C2  FMN A 201       1.300   0.000   0.000  1.00 20.00           C",
+            "HETATM    3  N3  FMN A 201       2.000   1.200   0.000  1.00 20.00           N",
+            "HETATM    4  C4  FMN A 201       1.300   2.400   0.000  1.00 20.00           C",
+            "HETATM    5  O4  FMN A 201       2.000   3.400   0.000  1.00 20.00           O",
+            "HETATM    6  C4X FMN A 201       0.000   2.400   0.000  1.00 20.00           C",
+            "HETATM    7  N5  FMN A 201      -0.600   3.600   0.000  1.00 20.00           N",
+            "HETATM    8  N10 FMN A 201      -1.200   1.200   0.000  1.00 20.00           N",
+            "HETATM    9  P   FMN A 201      14.000   0.000   0.000  1.00 20.00           P",
+            "ATOM     10  NE2 HIS A  55       0.000   3.600   3.100  1.00 20.00           N",
+            "ATOM     11  N   GLY A  12      14.000   0.000   2.800  1.00 20.00           N",
+            "END",
+        ]) + "\n"
+        fl_p = os.path.join(td, "flavin_syn.pdb")
+        Path(fl_p).write_text(flavin_pdb, encoding="utf-8")
+        mf_m = load_structure(fl_p)
+        af_m = audit_ligands(mf_m)
+        pf_m = select_active_site(mf_m, [af_m["selected_ligands"][0]["key"]], max_residues=1)
+        f_frame = resolve_motif_frame(mf_m, pf_m)
+        if pf_m.residues[0].resn != "HIS" or float(np.linalg.norm(f_frame.center - np.array([0.4, 2.0, 0.0]))) > 2.5:
+            fails.append(f"flavin_reactive_head_control failed: res={pf_m.residues}, center={f_frame.center}")
+        else:
+            print("flavin_reactive_head_control: OK")
+
         # Pure-Python MotifFrame R0 + CameraSolver + Synthetic 3-ray compositor + OOXML gate + HTML report
         motif = resolve_motif_frame(m, plan)
         R0 = motif.R0

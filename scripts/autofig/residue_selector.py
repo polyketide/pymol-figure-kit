@@ -160,6 +160,7 @@ def select_active_site(
     if not ligand_keys and not metal_keys:
         raise ValueError("select_active_site requires at least one ligand_key or metal_key")
 
+    lig_key_set = set(ligand_keys)
     lig_atom_idxs = [i for lk in ligand_keys for i in model.residues[lk].atom_indices]
     lig_xyz = model.xyz[lig_atom_idxs]
     lig_polar_idxs = [i for i in lig_atom_idxs if model.atoms[i].elem in (POLAR_ELEMS | {"P"})]
@@ -167,6 +168,35 @@ def select_active_site(
         lig_polar_idxs = list(lig_atom_idxs)
 
     met_atom_idxs = [i for mk in metal_keys for i in model.residues[mk].atom_indices]
+
+    # Identify catalytic reactive core atoms (prioritized over buried AMP/pyrophosphate tails)
+    reactive_atom_names_by_resn = {
+        "FAD": {"N1", "C2", "O2", "N3", "C4", "O4", "C4X", "C4A", "N5", "C5X", "C5A", "C6", "C7", "C8", "C9", "C9A", "N10"},
+        "FMN": {"N1", "C2", "O2", "N3", "C4", "O4", "C4X", "C4A", "N5", "C5X", "C5A", "C6", "C7", "C8", "C9", "C9A", "N10"},
+        "NAD": {"N1N", "C2N", "C3N", "C4N", "C5N", "C6N", "C7N", "O7N", "N7N"},
+        "NAP": {"N1N", "C2N", "C3N", "C4N", "C5N", "C6N", "C7N", "O7N", "N7N"},
+        "NDP": {"N1N", "C2N", "C3N", "C4N", "C5N", "C6N", "C7N", "O7N", "N7N"},
+        "NAI": {"N1N", "C2N", "C3N", "C4N", "C5N", "C6N", "C7N", "O7N", "N7N"},
+        "SAM": {"SD", "CE", "CG", "CB", "CA", "N", "O", "OXT", "C5'", "C4'", "O4'", "C3'", "O3'", "C2'", "O2'"},
+        "SAH": {"SD", "CE", "CG", "CB", "CA", "N", "O", "OXT", "C5'", "C4'", "O4'", "C3'", "O3'", "C2'", "O2'"},
+        "SIN": {"SD", "NE", "CE", "CG", "CB", "CA", "N", "O", "OXT", "C5'", "C4'"},
+        "LLP": {"N1", "C2", "C3", "O3", "C4", "C4A", "C5", "C6", "NZ", "CE", "CD"},
+        "PLP": {"N1", "C2", "C3", "O3", "C4", "C4A", "C5", "C6"},
+        "PMP": {"N1", "C2", "C3", "O3", "C4", "C4A", "N4A", "C5", "C6"},
+        "COA": {"S1P", "C2P", "C3P", "N4P", "C5P", "O5P", "C6P", "C7P"},
+        "ACO": {"S1P", "C2P", "C3P", "N4P", "C5P", "O5P", "C6P", "C7P", "C", "O", "CH3"},
+    }
+    reactive_idxs: List[int] = list(met_atom_idxs)
+    for lk in ligand_keys:
+        lrg = model.residues[lk]
+        ru = lrg.resn.upper()
+        if ru in reactive_atom_names_by_resn:
+            matched_r = [i for i in lrg.atom_indices if model.atoms[i].atom_name in reactive_atom_names_by_resn[ru]]
+            reactive_idxs.extend(matched_r if matched_r else lrg.atom_indices)
+        else:
+            # Co-substrates, inhibitors, heme cores, etc. are wholly reactive centers
+            reactive_idxs.extend(lrg.atom_indices)
+    reactive_xyz = model.xyz[reactive_idxs] if reactive_idxs else lig_xyz
 
     # Collect attack-spec residues into Tier 1
     attack_res_keys: Set[Tuple[str, str, str]] = set()
@@ -204,7 +234,7 @@ def select_active_site(
     # Evaluate every polymer residue across ALL chains (cross-protomer aware!)
     scored: List[dict] = []
     for rg in model.residues.values():
-        if not rg.is_polymer:
+        if not rg.is_polymer or rg.key in lig_key_set:
             continue
         r_idxs = rg.atom_indices
         r_xyz = model.xyz[r_idxs]
@@ -268,23 +298,32 @@ def select_active_site(
             if arom_dist <= 4.3:
                 is_arom = True
 
+        # Reactive-head proximity (prioritizes catalytic sidechains near N5/C4N/SD/C4A/substrate/metal over AMP tails)
+        min_reactive = (
+            float(np.linalg.norm(model.xyz[sc_idxs][:, None, :] - reactive_xyz[None, :, :], axis=-1).min())
+            if (sc_idxs and len(reactive_xyz)) else min_all
+        )
+        near_reactive_polar = (sc_polar_hit and min_reactive <= 3.85) or (min_reactive <= 3.65 and ru in {"HIS", "ASP", "GLU", "LYS", "ARG", "TYR", "CYS", "SER", "THR"})
+
         # Tier assignment
         if rg.key in must_set or rg.key in attack_res_keys or is_metal_coord:
             tier = 1
         elif polar_pairs and (sc_polar_hit or bb_polar_hit):
             tier = 2
-        elif is_arom or (min_sc <= 3.75 and ru != "GLY"):
+        elif near_reactive_polar or is_arom or (min_sc <= 3.75 and ru != "GLY"):
             tier = 3
         else:
             continue
 
         # Ranking score within tier (smaller = higher priority)
         is_bb_only = (not sc_polar_hit) and bb_polar_hit and (not is_metal_coord) and (rg.key not in must_set)
+        is_reactive_site = near_reactive_polar or is_metal_coord or (rg.key in must_set) or (rg.key in attack_res_keys)
         rank_key = (
             tier,
             0 if rg.key in must_set else 1,
             0 if not is_bb_only else 1,
-            min(min_polar, min((p[2] for p in metal_pairs), default=99.0), arom_dist, min_sc),
+            0 if is_reactive_site else 1,
+            min(min_reactive if is_reactive_site else 99.0, min_polar, min((p[2] for p in metal_pairs), default=99.0), arom_dist, min_sc),
         )
         scored.append({
             "rg": rg,
@@ -467,58 +506,73 @@ def select_ppi_interface(
     if not res_a or not res_b:
         raise ValueError(f"Empty chain {chain_a} or {chain_b}")
 
-    idx_a = np.array([i for rg in res_a for i in rg.atom_indices], dtype=int)
-    idx_b = np.array([i for rg in res_b for i in rg.atom_indices], dtype=int)
-    dmat = np.linalg.norm(model.xyz[idx_a][:, None, :] - model.xyz[idx_b][None, :, :], axis=-1)
+    idx_a_all = np.array([i for rg in res_a for i in rg.atom_indices], dtype=int)
+    idx_b_all = np.array([i for rg in res_b for i in rg.atom_indices], dtype=int)
+    xa_all, xb_all = model.xyz[idx_a_all], model.xyz[idx_b_all]
+    lo_b, hi_b = xb_all.min(axis=0) - (cutoff + 0.5), xb_all.max(axis=0) + (cutoff + 0.5)
+    idx_a = idx_a_all[np.all((xa_all >= lo_b) & (xa_all <= hi_b), axis=1)]
+    xa = model.xyz[idx_a]
+    if len(xa) > 0:
+        lo_a, hi_a = xa.min(axis=0) - (cutoff + 0.5), xa.max(axis=0) + (cutoff + 0.5)
+        idx_b = idx_b_all[np.all((xb_all >= lo_a) & (xb_all <= hi_a), axis=1)]
+    else:
+        idx_b = np.zeros(0, dtype=int)
+    xb = model.xyz[idx_b]
 
     pos_res = {"ARG", "LYS", "HIS"}
     neg_res = {"ASP", "GLU"}
     pos_at = {"NZ", "NH1", "NH2", "NE", "ND1", "NE2"}
     neg_at = {"OD1", "OD2", "OE1", "OE2"}
 
-    # Collect valid interface residue pairs (2.35 <= d <= cutoff, not in severe clash set)
+    # Collect valid interface residue pairs (2.35 <= d <= cutoff, not in severe clash set) via chunking
     per_res_score: Dict[Tuple[str, str, str], dict] = {}
     pair_contacts: List[Tuple[float, str, int, int]] = []
 
-    ia_l, ib_l = np.where((dmat >= 2.35) & (dmat <= cutoff))
-    for ii, jj in zip(ia_l, ib_l):
-        aa = model.atoms[int(idx_a[ii])]
-        ab = model.atoms[int(idx_b[jj])]
-        ka, kb = (aa.chain, aa.resn, aa.resi), (ab.chain, ab.resn, ab.resi)
-        if (ka, kb) in excluded:
-            continue
-        d = float(dmat[ii, jj])
-        is_salt = (
-            ((aa.resn in pos_res and aa.atom_name in pos_at and ab.resn in neg_res and ab.atom_name in neg_at) or
-             (aa.resn in neg_res and aa.atom_name in neg_at and ab.resn in pos_res and ab.atom_name in pos_at))
-            and d <= 3.8
-        )
-        is_polar = (aa.elem in POLAR_ELEMS and ab.elem in POLAR_ELEMS and d <= polar_cutoff)
-        if is_salt or is_polar:
-            pair_contacts.append((d, "salt_bridge" if is_salt else "polar", aa.idx, ab.idx))
+    chunk = 1024
+    for s0 in range(0, len(xa), chunk):
+        if len(xb) == 0:
+            break
+        s1 = min(s0 + chunk, len(xa))
+        dsub = np.linalg.norm(xa[s0:s1, None, :] - xb[None, :, :], axis=-1)
+        ia_l, ib_l = np.where((dsub >= 2.35) & (dsub <= cutoff))
+        for ii, jj in zip(ia_l, ib_l):
+            aa = model.atoms[int(idx_a[s0 + ii])]
+            ab = model.atoms[int(idx_b[jj])]
+            ka, kb = (aa.chain, aa.resn, aa.resi), (ab.chain, ab.resn, ab.resi)
+            if (ka, kb) in excluded:
+                continue
+            d = float(dsub[ii, jj])
+            is_salt = (
+                ((aa.resn in pos_res and aa.atom_name in pos_at and ab.resn in neg_res and ab.atom_name in neg_at) or
+                 (aa.resn in neg_res and aa.atom_name in neg_at and ab.resn in pos_res and ab.atom_name in pos_at))
+                and d <= 3.8
+            )
+            is_polar = (aa.elem in POLAR_ELEMS and ab.elem in POLAR_ELEMS and d <= polar_cutoff)
+            if is_salt or is_polar:
+                pair_contacts.append((d, "salt_bridge" if is_salt else "polar", aa.idx, ab.idx))
 
-        for k, other_k, own_at in ((ka, kb, aa), (kb, ka, ab)):
-            rec = per_res_score.setdefault(k, {
-                "rg": model.residues[k],
-                "salt": 0,
-                "polar": 0,
-                "n_contacts": 0,
-                "min_d": 99.0,
-                "bb_hit": False,
-                "sc_hit": False,
-                "partners": set(),
-            })
-            rec["n_contacts"] += 1
-            rec["min_d"] = min(rec["min_d"], d)
-            rec["partners"].add(other_k)
-            if is_salt:
-                rec["salt"] += 1
-            if is_polar:
-                rec["polar"] += 1
-                if own_at.atom_name in ("N", "C", "O", "OXT"):
-                    rec["bb_hit"] = True
-                else:
-                    rec["sc_hit"] = True
+            for k, other_k, own_at in ((ka, kb, aa), (kb, ka, ab)):
+                rec = per_res_score.setdefault(k, {
+                    "rg": model.residues[k],
+                    "salt": 0,
+                    "polar": 0,
+                    "n_contacts": 0,
+                    "min_d": 99.0,
+                    "bb_hit": False,
+                    "sc_hit": False,
+                    "partners": set(),
+                })
+                rec["n_contacts"] += 1
+                rec["min_d"] = min(rec["min_d"], d)
+                rec["partners"].add(other_k)
+                if is_salt:
+                    rec["salt"] += 1
+                if is_polar:
+                    rec["polar"] += 1
+                    if own_at.atom_name in ("N", "C", "O", "OXT"):
+                        rec["bb_hit"] = True
+                    else:
+                        rec["sc_hit"] = True
 
     # Ensure must_include residues appear
     for mk in must_set:

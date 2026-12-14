@@ -213,6 +213,54 @@ def _detect_plp_frame(model: StructureModel, plan: SelectionPlan) -> Optional[Mo
     return None
 
 
+def _detect_flavin_or_nicotinamide_frame(model: StructureModel, plan: SelectionPlan) -> Optional[MotifFrame]:
+    """FAD/FMN or NAD/NAP/NDP: center camera on reactive isoalloxazine or nicotinamide ring, not distal AMP."""
+    for lk in plan.ligand_keys:
+        rg = model.residues[lk]
+        ru = rg.resn.upper()
+        # Flavin isoalloxazine ring (FAD / FMN)
+        iso_req = ("N1", "C2", "N3", "C4", "C4X", "N5", "N10")
+        iso_alt = ("N1", "C2", "N3", "C4", "C4A", "N5", "N10")
+        iso_atoms = iso_req if all(a in rg.atom_map for a in iso_req) else (iso_alt if all(a in rg.atom_map for a in iso_alt) else None)
+        if iso_atoms is not None or (ru in ("FAD", "FMN") and "N5" in rg.atom_map and "N10" in rg.atom_map):
+            ring_keys = [a for a in ("N1", "C2", "N3", "C4", "C4X", "C4A", "N5", "C5X", "C5A", "C6", "C7", "C8", "C9", "C9A", "N10") if a in rg.atom_map]
+            if len(ring_keys) >= 6:
+                pts = model.xyz[[rg.atom_map[a] for a in ring_keys]]
+                ring_c = pts.mean(axis=0)
+                _, _, vt = np.linalg.svd(pts - ring_c)
+                z_hint = vt[-1]
+                p_ref = next((a for a in ("C1'", "PA", "P", "C6'") if a in rg.atom_map), ring_keys[-1])
+                x_hint = model.xyz[rg.atom_map["N5"]] - model.xyz[rg.atom_map[p_ref]]
+                y_ref = (model.xyz[rg.atom_map["O4"]] - model.xyz[rg.atom_map["N10"]]) if ("O4" in rg.atom_map and "N10" in rg.atom_map) else None
+                R0 = _orthonormal_basis(x_hint, z_hint, y_sign_ref=y_ref)
+                return MotifFrame(
+                    name="adenine_motif",
+                    R0=R0,
+                    center=ring_c,
+                    search_mode="local_hemisphere",
+                    description="Flavin isoalloxazine reactive N5 plane facing camera (+X), ribityl/AMP tail left (-X)",
+                )
+        # Nicotinamide ring (NAD / NAP / NDP / NAI)
+        nic_atoms = ("N1N", "C2N", "C3N", "C4N", "C5N", "C6N")
+        if all(a in rg.atom_map for a in nic_atoms):
+            pts = model.xyz[[rg.atom_map[a] for a in nic_atoms]]
+            ring_c = pts.mean(axis=0)
+            _, _, vt = np.linalg.svd(pts - ring_c)
+            z_hint = vt[-1]
+            c7 = rg.atom_map.get("C7N", rg.atom_map["C3N"])
+            x_hint = model.xyz[c7] - model.xyz[rg.atom_map["N1N"]]
+            y_ref = model.xyz[rg.atom_map["C4N"]] - model.xyz[rg.atom_map["N1N"]]
+            R0 = _orthonormal_basis(x_hint, z_hint, y_sign_ref=y_ref)
+            return MotifFrame(
+                name="adenine_motif",
+                R0=R0,
+                center=ring_c,
+                search_mode="local_hemisphere",
+                description="Nicotinamide C4N hydride-transfer ring facing camera (+X), AMP tail left (-X)",
+            )
+    return None
+
+
 def _detect_adenine_frame(model: StructureModel, plan: SelectionPlan) -> Optional[MotifFrame]:
     """SAM/SAH/NAD/ATP adenine: purine ring planar, adenine on right (+X), tail on left (-X), ribose OH up."""
     for lk in plan.ligand_keys:
@@ -362,7 +410,13 @@ def resolve_motif_frame(model: StructureModel, plan: SelectionPlan) -> MotifFram
     """Detect the highest-specificity canonical motif frame for a SelectionPlan."""
     if plan.mode == "ppi_interface":
         return _ppi_seam_frame(model, plan)
-    for detector in (_detect_heme_frame, _detect_adenine_frame, _detect_plp_frame, _detect_metal_frame):
+    for detector in (
+        _detect_heme_frame,
+        _detect_flavin_or_nicotinamide_frame,
+        _detect_adenine_frame,
+        _detect_plp_frame,
+        _detect_metal_frame,
+    ):
         mf = detector(model, plan)
         if mf is not None:
             return mf

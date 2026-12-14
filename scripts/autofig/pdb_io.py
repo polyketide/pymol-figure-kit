@@ -19,11 +19,26 @@ BUFFER_ARTIFACTS: Set[str] = {
     "GOL", "EDO", "PEG", "PGE", "PG4", "1PE", "SO4", "PO4", "EPE", "ACT",
     "DMS", "TRS", "MES", "HEP", "MPD", "BME", "DTT", "CL", "NA", "K",
     "IOD", "BR", "NH4", "NO3", "FMT", "CIT", "TAR", "ACY", "IMD",
+    "BTB", "B3P", "MPO", "HEZ", "TLA", "MAL", "OAA", "NH2",
+    "NAG", "NDG", "BMA", "MAN", "FUC", "GAL", "GLC", "BGC", "SUC", "TRE",
+    "LMT", "BOG", "P6G", "PE4", "PG0", "12P", "C8E", "LDA", "SDS",
+    "OLA", "MYR", "PLM", "STE", "CLR",
 }
 
 METALS: Set[str] = {
-    "FE", "FE2", "FES", "SF4", "F3S", "ZN", "MG", "MN", "MN3", "CU", "CU1",
+    "FE", "FE2", "FES", "SF4", "F3S", "3FE", "NFS", "ZN", "MG", "MN", "MN3", "CU", "CU1",
     "CA", "CO", "NI", "MO", "W", "CD", "HG", "V",
+}
+
+STRUCTURAL_IONS: Set[str] = {"CA", "NA", "K", "CS", "RB", "BA", "SR", "Y1", "TB", "GD"}
+
+METALLOCLUSTERS: Set[str] = {"SF4", "FES", "F3S", "3FE", "NFS"}
+
+COVALENT_COFACTORS: Set[str] = {"LLP", "TPQ", "LTQ", "TYQ", "MDO", "CRO", "CSX"}
+
+CANONICAL_COFACTORS: Set[str] = {
+    "HEM", "HEC", "HEA", "HEB", "PLP", "PMP", "LLP", "SAM", "SAH", "SIN", "MTA",
+    "FAD", "FMN", "NAD", "NAP", "NDP", "NAI", "AKG", "OGA", "COA", "ACO", "BTN",
 }
 
 POLYMER_RESN: Set[str] = {
@@ -446,11 +461,31 @@ def audit_ligands(
     """
     req_set = {r.upper() for r in requested_resn} if requested_resn else None
     candidates: List[dict] = []
+    candidates_cov: List[dict] = []
     metals: List[dict] = []
 
     for rg in model.residues.values():
         ru = rg.resn.upper()
-        if rg.is_polymer or rg.is_water:
+        if rg.is_water:
+            continue
+        if rg.is_polymer:
+            if ru in COVALENT_COFACTORS and (req_set is None or ru in req_set):
+                n_frags = connected_components_of_indices(rg.atom_indices, model.bonds)
+                cov_entry = {
+                    "key": rg.key,
+                    "chain": rg.chain,
+                    "resn": rg.resn,
+                    "resi": rg.resi,
+                    "n_atoms": len(rg.atom_indices),
+                    "n_fragments": n_frags,
+                    "formula": formula_of_indices(model, rg.atom_indices),
+                    "_covalent": True,
+                }
+                if req_set is not None and ru in req_set:
+                    candidates.append(cov_entry)
+                else:
+                    # Save covalent cofactors for fallback promotion if no non-polymer active-site ligand exists
+                    candidates_cov.append(cov_entry)
             continue
         if rg.is_metal:
             # Always collect crystallographic catalytic metals (filter by proximity to chosen ligand below)
@@ -492,20 +527,34 @@ def audit_ligands(
             detail = ", ".join(f"{e['chain']}:{e['resi']}={e['n_atoms']}" for e in entries)
             warnings.append(f"Incomplete/unequal {rn} across chains ({detail}); selecting most complete.")
 
+    # Promote covalent catalytic cofactors (LLP/TPQ/CRO...) when no free ligand candidate exists
+    if not candidates and candidates_cov:
+        candidates.extend(candidates_cov)
+
     # Choose best chain if requested_chain not pinned
     chosen_chain = requested_chain
     if chosen_chain is None and candidates:
         by_chain: Dict[str, List[dict]] = defaultdict(list)
         for c in candidates:
             by_chain[c["chain"]].append(c)
-        # Score chain by: (distinct requested resns present, intactness, total heavy atoms)
-        def _chain_score(ch: str) -> Tuple[int, int, int]:
+        # Score chain by: (distinct requested/canonical cofactors, intactness, total heavy atoms)
+        def _chain_score(ch: str) -> Tuple[int, int, int, int]:
             items = by_chain[ch]
             distinct = len({it["resn"].upper() for it in items})
+            canon = len({it["resn"].upper() for it in items if it["resn"].upper() in CANONICAL_COFACTORS})
             intact = sum(1 for it in items if it["n_fragments"] == 1)
             atoms = sum(it["n_atoms"] for it in items)
-            return (distinct, intact, atoms)
+            return (distinct, canon, intact, atoms)
         chosen_chain = max(by_chain.keys(), key=_chain_score)
+    elif chosen_chain is None and metals:
+        cat_metals = [m for m in metals if m["resn"].upper() not in STRUCTURAL_IONS] or metals
+        m_by_chain: Dict[str, List[dict]] = defaultdict(list)
+        for m in cat_metals:
+            m_by_chain[m["chain"]].append(m)
+        chosen_chain = max(
+            m_by_chain.keys(),
+            key=lambda ch: (sum(m["n_atoms"] for m in m_by_chain[ch]), len(m_by_chain[ch])),
+        )
 
     selected_ligands = [
         c for c in candidates
@@ -520,6 +569,26 @@ def audit_ligands(
             dedup[rn] = c
     selected_ligands = list(dedup.values())
 
+    # Spatial active-site pocket clustering (<= 9.5 A to primary cofactor anchor) when blind
+    if req_set is None and len(selected_ligands) > 1:
+        prim = max(
+            selected_ligands,
+            key=lambda c: (
+                1 if c["resn"].upper() in CANONICAL_COFACTORS else 0,
+                1 if c["n_fragments"] == 1 else 0,
+                c["n_atoms"],
+            ),
+        )
+        p_xyz = model.residue_coords(prim["key"])
+        clustered = [prim]
+        for c in selected_ligands:
+            if c["key"] == prim["key"]:
+                continue
+            d_cp = float(np.linalg.norm(model.residue_coords(c["key"])[:, None, :] - p_xyz[None, :, :], axis=-1).min())
+            if d_cp <= 9.5:
+                clustered.append(c)
+        selected_ligands = clustered
+
     for c in selected_ligands:
         if c["n_fragments"] > 1 and not allow_fragmented:
             warnings.append(
@@ -527,23 +596,41 @@ def audit_ligands(
                 f"({c['n_fragments']} pieces, {c['n_atoms']} atoms, {c['formula']})"
             )
 
-    # Only keep metals explicitly requested OR within 4.5 A of the selected active-site ligand(s)
+    # Only keep metals explicitly requested OR within 4.5 A of selected ligands (or single pocket cluster)
     selected_metals = []
     lig_xyz = (
         np.vstack([model.residue_coords(c["key"]) for c in selected_ligands])
         if selected_ligands else np.zeros((0, 3), dtype=np.float64)
     )
+    anchor_met_xyz: Optional[np.ndarray] = None
+    if not len(lig_xyz) and metals:
+        cat_ch = [m for m in metals if (chosen_chain is None or m["chain"] == chosen_chain) and m["resn"].upper() not in STRUCTURAL_IONS]
+        if not cat_ch:
+            cat_ch = [m for m in metals if (chosen_chain is None or m["chain"] == chosen_chain)]
+        if cat_ch:
+            prim_m = max(cat_ch, key=lambda m: (1 if m["resn"].upper() in METALLOCLUSTERS else 0, m["n_atoms"]))
+            anchor_met_xyz = model.residue_coords(prim_m["key"])
+
     for m in metals:
         explicitly_req = (req_set is not None and m["resn"].upper() in req_set)
         if explicitly_req and (chosen_chain is None or m["chain"] == chosen_chain):
             selected_metals.append(m)
             continue
         if len(lig_xyz) > 0:
+            if m["resn"].upper() in STRUCTURAL_IONS and req_set is None:
+                continue
             m_xyz = model.residue_coords(m["key"])
             if float(np.linalg.norm(lig_xyz[:, None, :] - m_xyz[None, :, :], axis=-1).min()) <= 4.5:
                 selected_metals.append(m)
         elif chosen_chain is None or m["chain"] == chosen_chain:
-            selected_metals.append(m)
+            if anchor_met_xyz is not None:
+                if m["resn"].upper() in STRUCTURAL_IONS and any(x["resn"].upper() not in STRUCTURAL_IONS for x in metals if x["chain"] == chosen_chain):
+                    continue
+                m_xyz = model.residue_coords(m["key"])
+                if float(np.linalg.norm(anchor_met_xyz[:, None, :] - m_xyz[None, :, :], axis=-1).min()) <= 6.5:
+                    selected_metals.append(m)
+            else:
+                selected_metals.append(m)
 
     return {
         "chosen_chain": chosen_chain,
@@ -577,10 +664,41 @@ def clash_census(
             "locally_valid": False,
         }
 
-    xa, xb = model.xyz[idx_a], model.xyz[idx_b]
-    dmat = np.linalg.norm(xa[:, None, :] - xb[None, :, :], axis=-1)
-    ia, ib = np.where(dmat <= 4.5)
-    dists = dmat[ia, ib]
+    xa_all, xb_all = model.xyz[idx_a], model.xyz[idx_b]
+    # Bounding-box spatial prefilter + chunked distance calculation (prevents O(N^2) RAM blowup on megachains)
+    lo_b, hi_b = xb_all.min(axis=0) - 5.0, xb_all.max(axis=0) + 5.0
+    keep_a = np.all((xa_all >= lo_b) & (xa_all <= hi_b), axis=1)
+    idx_a = idx_a[keep_a]
+    xa = model.xyz[idx_a]
+
+    if len(xa) > 0:
+        lo_a, hi_a = xa.min(axis=0) - 5.0, xa.max(axis=0) + 5.0
+        keep_b = np.all((xb_all >= lo_a) & (xb_all <= hi_a), axis=1)
+        idx_b = idx_b[keep_b]
+    xb = model.xyz[idx_b]
+
+    ia_parts: List[np.ndarray] = []
+    ib_parts: List[np.ndarray] = []
+    dist_parts: List[np.ndarray] = []
+    chunk = 1024
+    for s0 in range(0, len(xa), chunk):
+        if len(xb) == 0:
+            break
+        s1 = min(s0 + chunk, len(xa))
+        dsub = np.linalg.norm(xa[s0:s1, None, :] - xb[None, :, :], axis=-1)
+        ii_sub, jj_sub = np.where(dsub <= 4.5)
+        if len(ii_sub) > 0:
+            ia_parts.append(ii_sub + s0)
+            ib_parts.append(jj_sub)
+            dist_parts.append(dsub[ii_sub, jj_sub])
+    if ia_parts:
+        ia = np.concatenate(ia_parts)
+        ib = np.concatenate(ib_parts)
+        dists = np.concatenate(dist_parts)
+    else:
+        ia = np.zeros(0, dtype=int)
+        ib = np.zeros(0, dtype=int)
+        dists = np.zeros(0, dtype=np.float64)
 
     b_0_22 = int((dists < 2.2).sum())
     b_22_25 = int(((dists >= 2.2) & (dists < 2.5)).sum())
