@@ -1,0 +1,591 @@
+{
+  "input_pdb": "1os7.cif",
+  "mode": "active_site",
+  "preset": "house_active_site_3ray",
+  "motif": {
+    "name": "metal_center_motif",
+    "description": "Metal triad below (-Y), substrates separated horizontally (+X/-X)",
+    "search_mode": "local_hemisphere",
+    "view_in_motif_frame": {
+      "motif": "metal_center_motif",
+      "azimuth_deg": -16.0,
+      "elevation_deg": 30.0,
+      "roll_deg": 0.0,
+      "z_alignment_cos": 0.8325
+    }
+  },
+  "selection": {
+    "focus_chains": [
+      "A"
+    ],
+    "ligands": [
+      [
+        "A",
+        "TAU",
+        "401"
+      ],
+      [
+        "A",
+        "AKG",
+        "501"
+      ]
+    ],
+    "metals": [
+      [
+        "A",
+        "FE2",
+        "302"
+      ]
+    ],
+    "waters": [
+      {
+        "key": [
+          "A",
+          "HOH",
+          "546"
+        ],
+        "end_a": "AKG501:O3",
+        "d_a": 2.87,
+        "end_b": "ARG266:NH1",
+        "d_b": 2.94
+      }
+    ],
+    "residues": [
+      {
+        "chain": "A",
+        "resn": "ASP",
+        "resi": "101",
+        "tier": 1,
+        "min_dist": 2.93,
+        "min_polar_dist": 2.93,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "metal_coord+polar_hbond",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "OD1",
+          "OD2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "HIS",
+        "resi": "255",
+        "tier": 1,
+        "min_dist": 3.47,
+        "min_polar_dist": 99.0,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "metal_coord",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "ND1",
+          "CD2",
+          "CE1",
+          "NE2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "HIS",
+        "resi": "99",
+        "tier": 1,
+        "min_dist": 3.4,
+        "min_polar_dist": 99.0,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "metal_coord+aromatic",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "ND1",
+          "CD2",
+          "CE1",
+          "NE2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "HIS",
+        "resi": "70",
+        "tier": 2,
+        "min_dist": 2.7,
+        "min_polar_dist": 2.7,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "polar_hbond+aromatic",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "ND1",
+          "CD2",
+          "CE1",
+          "NE2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "ARG",
+        "resi": "270",
+        "tier": 2,
+        "min_dist": 2.73,
+        "min_polar_dist": 2.73,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "polar_hbond",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "CD",
+          "NE",
+          "CZ",
+          "NH1",
+          "NH2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "ARG",
+        "resi": "266",
+        "tier": 2,
+        "min_dist": 2.82,
+        "min_polar_dist": 2.82,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "polar_hbond",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "CD",
+          "NE",
+          "CZ",
+          "NH1",
+          "NH2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "THR",
+        "resi": "126",
+        "tier": 2,
+        "min_dist": 2.97,
+        "min_polar_dist": 2.97,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "polar_hbond",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "OG1",
+          "CG2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "ASN",
+        "resi": "95",
+        "tier": 2,
+        "min_dist": 3.24,
+        "min_polar_dist": 3.24,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "polar_hbond",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "OD1",
+          "ND2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "VAL",
+        "resi": "102",
+        "tier": 2,
+        "min_dist": 2.69,
+        "min_polar_dist": 2.69,
+        "backbone_contact": true,
+        "uses_backbone_stub": true,
+        "non_contact": false,
+        "role": "polar_hbond",
+        "stick_atoms": [
+          "N",
+          "CA",
+          "C",
+          "O",
+          "CB",
+          "CG1",
+          "CG2"
+        ]
+      },
+      {
+        "chain": "A",
+        "resn": "MET",
+        "resi": "268",
+        "tier": 3,
+        "min_dist": 3.34,
+        "min_polar_dist": 99.0,
+        "backbone_contact": false,
+        "uses_backbone_stub": false,
+        "non_contact": false,
+        "role": "steric/site",
+        "stick_atoms": [
+          "CA",
+          "CB",
+          "CG",
+          "SD",
+          "CE"
+        ]
+      }
+    ],
+    "n_dashes": 15,
+    "clash_census": null,
+    "audit_warnings": [],
+    "notes": []
+  },
+  "camera": {
+    "n_candidates": 150,
+    "solver_metrics": {
+      "score": 13.4,
+      "stick_occ": 3,
+      "cartoon_occ": 5,
+      "foreshort_pen": 0.0,
+      "dash_cross": 0,
+      "dash_collinear": 1,
+      "crowd_pen": 3.682
+    },
+    "view_18_solved": [
+      0.639656,
+      0.638707,
+      -0.42766,
+      -0.755675,
+      0.420698,
+      -0.501964,
+      -0.140692,
+      0.644257,
+      0.751757,
+      0.0,
+      0.0,
+      -62.6457,
+      30.5918,
+      79.144,
+      26.1107,
+      54.4652,
+      82.2261,
+      -20.0
+    ],
+    "view_18_used": [
+      0.6396560072898865,
+      0.6387069821357727,
+      -0.4276599884033203,
+      -0.7556750178337097,
+      0.42069798707962036,
+      -0.5019639730453491,
+      -0.14069199562072754,
+      0.6442570090293884,
+      0.751757025718689,
+      0.0,
+      0.0,
+      -62.64569854736328,
+      30.591800689697266,
+      79.14399719238281,
+      26.110700607299805,
+      54.4651985168457,
+      82.2260971069336,
+      20.0
+    ],
+    "near_clip": 54.4652,
+    "far_clip": 82.2261
+  },
+  "render": {
+    "out_png": "out/taud_1os7.png",
+    "pse": "out/taud_1os7.pse",
+    "size_px": [
+      1500,
+      1125
+    ],
+    "outline_px": 64306,
+    "stick_px": 123840,
+    "dropped_invisible_labels": [],
+    "cvd_delta_e76": {
+      "original": {
+        "cartoon_vs_ligand": 62.1,
+        "cartoon_vs_residue": 30.8,
+        "ligand_vs_residue": 54.4
+      },
+      "deuteranopia": {
+        "cartoon_vs_ligand": 59.4,
+        "cartoon_vs_residue": 30.6,
+        "ligand_vs_residue": 53.1
+      },
+      "protanopia": {
+        "cartoon_vs_ligand": 59.7,
+        "cartoon_vs_residue": 31.0,
+        "ligand_vs_residue": 50.6
+      },
+      "tritanopia": {
+        "cartoon_vs_ligand": 52.4,
+        "cartoon_vs_residue": 31.0,
+        "ligand_vs_residue": 42.3
+      }
+    },
+    "max_anchor_to_mask_err_px": 0.62
+  },
+  "labels": {
+    "labels": [
+      {
+        "obj_key": "lig_A_TAU_401",
+        "kind": "ligand",
+        "text": "TAU",
+        "color_hex": "#B57800",
+        "non_contact": false,
+        "x": 174.99,
+        "y": 213.27,
+        "w": 17.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 4.0,
+        "other_gap_pt": 4.86,
+        "leader": null
+      },
+      {
+        "obj_key": "lig_A_AKG_501",
+        "kind": "ligand",
+        "text": "AKG",
+        "color_hex": "#1A7A43",
+        "non_contact": false,
+        "x": 279.14,
+        "y": 186.61,
+        "w": 17.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.39,
+        "other_gap_pt": 5.59,
+        "leader": null
+      },
+      {
+        "obj_key": "met_A_FE2_302",
+        "kind": "metal",
+        "text": "Fe",
+        "color_hex": "#7A3B1E",
+        "non_contact": false,
+        "x": 198.9,
+        "y": 232.64,
+        "w": 11.74,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 2.53,
+        "other_gap_pt": 3.2,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_ASP_101",
+        "kind": "residue",
+        "text": "Asp101",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 138.41,
+        "y": 253.45,
+        "w": 27.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.2,
+        "other_gap_pt": 4.52,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_HIS_255",
+        "kind": "residue",
+        "text": "His255",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 272.31,
+        "y": 285.96,
+        "w": 25.36,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 2.88,
+        "other_gap_pt": 4.8,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_HIS_99",
+        "kind": "residue",
+        "text": "His99",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 205.59,
+        "y": 281.61,
+        "w": 21.47,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 2.88,
+        "other_gap_pt": 4.0,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_HIS_70",
+        "kind": "residue",
+        "text": "His70",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 72.3,
+        "y": 149.62,
+        "w": 21.47,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.39,
+        "other_gap_pt": 8.15,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_ARG_270",
+        "kind": "residue",
+        "text": "Arg270",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 177.24,
+        "y": 137.52,
+        "w": 27.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.39,
+        "other_gap_pt": 4.8,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_ARG_266",
+        "kind": "residue",
+        "text": "Arg266",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 319.87,
+        "y": 101.05,
+        "w": 27.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.3,
+        "other_gap_pt": 3.57,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_THR_126",
+        "kind": "residue",
+        "text": "Thr126",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 342.29,
+        "y": 232.2,
+        "w": 27.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.57,
+        "other_gap_pt": 4.0,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_ASN_95",
+        "kind": "residue",
+        "text": "Asn95",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 238.89,
+        "y": 219.08,
+        "w": 23.72,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 2.88,
+        "other_gap_pt": 4.0,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_VAL_102",
+        "kind": "residue",
+        "text": "Val102",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 73.71,
+        "y": 251.56,
+        "w": 25.36,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 3.2,
+        "other_gap_pt": 10.42,
+        "leader": null
+      },
+      {
+        "obj_key": "res_A_MET_268",
+        "kind": "residue",
+        "text": "Met268",
+        "color_hex": "#000000",
+        "non_contact": false,
+        "x": 277.77,
+        "y": 100.54,
+        "w": 27.62,
+        "h": 8.75,
+        "font_size_pt": 7.0,
+        "bold": true,
+        "gap_pt": 1.6,
+        "other_gap_pt": 4.0,
+        "leader": null
+      }
+    ],
+    "n_labels": 13,
+    "n_leaders": 0,
+    "n_forced": 0,
+    "leader_crossings": 0
+  },
+  "outputs": {
+    "pptx": "out/taud_1os7.pptx",
+    "svg": "out/taud_1os7.svg",
+    "composed_png": "out/taud_1os7_composed.png",
+    "pdf": "out/taud_1os7.pdf",
+    "margins_pt": {
+      "top": 34.0,
+      "bottom": 46.75,
+      "left": 30.0,
+      "right": 30.0,
+      "min_margin_pt": 30.0
+    },
+    "label_gate": {
+      "ok": true,
+      "returncode": 0,
+      "n_labels": 13,
+      "bad_ink": [],
+      "bad_pair": [],
+      "bad_off": [],
+      "output": "deck: taud_1os7.pptx  slides 1  slide 15.20 x 14.19 cm\nlabels on pictures: 13\nink under label box: median 0.000  mean 0.000  > 0.10: 0\nlabel pairs overlapping: 0\nlabels off the slide: 0\nGATE: pass"
+    },
+    "pml": "out/taud_1os7.pml",
+    "html_report": "out/taud_1os7_report.html"
+  }
+}

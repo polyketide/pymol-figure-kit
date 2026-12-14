@@ -2,4 +2,9 @@ __pycache__/
 *.pyc
 *.pse
 examples/*/1stp.cif
+examples/*/1os7.cif
+examples/*/out/*_masks.npz
+examples/*/out/*.sticks.png
+examples/*/out/*_job.json
+examples/*/out/*_worker_manifest.json
 .DS_Store

@@ -13,3 +13,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install numpy pillow
       - run: python scripts/pocket_cutaway.py --selftest
+      - run: python scripts/pymol_autofig.py --selftest
+      - run: python scripts/pse_audit.py --selftest

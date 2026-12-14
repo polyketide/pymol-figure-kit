@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.2.0",
+  "description": "Distilled empirical priors from open-access structural biology literature, Zenodo PyMOL sessions, and CC-BY vector PDF figure sheets (zero host paths, zero unpublished data).",
+  "corpus_summary": {
+    "curated_panels": 221,
+    "tiers": {
+      "concrete_gold": 40,
+      "silver_paired": 118,
+      "needs_review": 63
+    },
+    "cc_by_papers": 34,
+    "rcsb_pdbs": 71,
+    "external_zenodo_pse_sessions": 28,
+    "external_zenodo_deposits": 18,
+    "cc_by_vector_pdf_pages": 36,
+    "cc_by_vector_pdf_papers": 12
+  },
+  "residue_role_retention_vs_4A_shell": {
+    "metal_coord": {
+      "retained_ratio": 0.990,
+      "retained": 298,
+      "total_in_4A_shell": 301
+    },
+    "polar_hbond_salt_bridge": {
+      "retained_ratio": 0.482,
+      "retained": 1522,
+      "total_in_4A_shell": 3158
+    },
+    "aromatic_steric": {
+      "retained_ratio": 0.1094,
+      "retained": 92,
+      "total_in_4A_shell": 841
+    },
+    "hydrophobic_steric": {
+      "retained_ratio": 0.0542,
+      "retained": 240,
+      "total_in_4A_shell": 4428
+    },
+    "human_caption_retention_vs_4A": {
+      "n": 35,
+      "median": 0.0612,
+      "mean": 0.0784
+    },
+    "external_pse_human_stick_ratio_vs_4A": {
+      "n": 7,
+      "median": 0.3214,
+      "mean": 0.3464
+    }
+  },
+  "external_pse_camera_and_render_priors": {
+    "n_sessions": 28,
+    "stick_radius": {
+      "median": 0.25,
+      "mean": 0.2439
+    },
+    "field_of_view_deg": 20.0,
+    "orthoscopic_counts": {
+      "off": 26,
+      "on": 2
+    },
+    "valence_counts": {
+      "on": 27,
+      "off": 1
+    },
+    "slab_thickness_A": {
+      "external_pse_median": 82.764,
+      "gold_active_site_median": 34.7835,
+      "gold_active_site_range": [22.179, 63.162]
+    }
+  },
+  "journal_vector_pdf_typography_priors": {
+    "n_pages": 36,
+    "label_size_pt": {
+      "median": 6.97,
+      "mean": 6.858
+    },
+    "top_fonts": {
+      "ArialMT": 431,
+      "Helvetica-Bold": 208
+    },
+    "stroke_width_pt": {
+      "median": 0.5375,
+      "mean": 0.6215
+    },
+    "embedded_raster_dpi": {
+      "median": 300.0,
+      "mean": 300.3353
+    }
+  },
+  "gold_safety_gates": {
+    "min_outer_margin_pt": 28.8,
+    "default_canvas_px": [1800, 1350],
+    "default_dpi": 600
+  }
+}
